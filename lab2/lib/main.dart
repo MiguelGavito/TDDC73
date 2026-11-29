@@ -77,8 +77,66 @@ class _CardFormState extends State<CardForm> {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(cardType == 'amex' ? 15 : 16),
               ],
-              decoration: const InputDecoration(labelText: 'Card Number'),
+              //decoration: const InputDecoration(labelText: 'Card Number'),
             ),
+            TextField(
+              controller: cardNameController,
+              //decoration: const InputDecoration(labelText: 'Card Holder Name'),
+            ),
+            Row(
+              children: [
+                Expanded(child : Center(child : DropdownButtonFormField<String>(
+                    decoration: const InputDecoration(
+                      labelText: 'Month',
+                      // border: OutlineInputBorder(),
+                    ),
+                    initialValue: cardMonth,
+                    items: List.generate(12, (index) {
+                      final month = (index + 1).toString().padLeft(2, '0');
+
+                      return DropdownMenuItem(
+                        value: month,
+                        child: Text(month),
+                      );
+                    }),
+                    onChanged: (value) {
+                      setState(() {
+                        cardMonth = value;
+                      });
+                    },
+                ))),
+                Expanded(child : Center(child : DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(
+                    labelText: 'Año',
+                    // border: OutlineInputBorder(),
+                  ),
+                  initialValue: cardYear,
+                  items: List.generate(10, (index) {
+                    final year = (DateTime.now().year + index).toString();
+
+                    return DropdownMenuItem(
+                      value: year,
+                      child: Text(year),
+                    );
+                  }),
+                  onChanged: (value) {
+                    setState(() {
+                      cardYear = value;
+                    });
+                  },
+                ))),
+                const SizedBox(width: 8),
+                Expanded(child : Center(child : TextField(
+                  controller: cardCvvController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(cardType == 'amex' ? 4 : 3),
+                  ],
+                  // decoration: const InputDecoration(labelText: 'CVV')
+                ))),
+              ],
+            )
           ],
         ),
       ),
