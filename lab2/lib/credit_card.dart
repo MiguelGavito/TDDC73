@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'card_utils.dart';
 
 class CreditCard extends StatelessWidget {
   final int cardBackground;
   final String cardType;
   final String cardNumber;
+  final String cardMask;
   final String cardName;
   final String? cardMonth;
   final String? cardYear;
@@ -15,6 +17,7 @@ class CreditCard extends StatelessWidget {
     required this.cardBackground,
     required this.cardType,
     required this.cardNumber,
+    required this.cardMask,
     required this.cardName,
     required this.cardMonth,
     required this.cardYear,
@@ -75,7 +78,7 @@ class CreditCard extends StatelessWidget {
           ],
         ),
 
-        // 2. Número (de momento sin máscara)
+        // 2. Número: los dígitos escritos ocupan los # de la máscara.
         Text(
           _formatCardNumber(),
           style: const TextStyle(
@@ -118,24 +121,7 @@ class CreditCard extends StatelessWidget {
   }
 
   String _formatCardNumber() {
-    if (cardNumber.isEmpty) {
-      return cardType == 'amex' ? '#### ###### #####' : '#### #### #### ####';
-    }
-
-    final groupLengths = cardType == 'amex' ? [4, 6, 5] : [4, 4, 4, 4];
-    final groups = <String>[];
-    var start = 0;
-
-    for (final length in groupLengths) {
-      if (start >= cardNumber.length) break;
-      final end = start + length < cardNumber.length
-          ? start + length
-          : cardNumber.length;
-      groups.add(cardNumber.substring(start, end));
-      start = end;
-    }
-
-    return groups.join(' ');
+    return formatCardNumber(cardNumber, cardMask);
   }
 
   Widget _buildBackSide() {

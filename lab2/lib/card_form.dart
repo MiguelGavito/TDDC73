@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'card_utils.dart';
 import 'credit_card.dart';
+import 'widgets/expiration_field_widget.dart';
 
 class CardForm extends StatefulWidget {
   const CardForm({super.key});
@@ -30,6 +31,8 @@ class _CardFormState extends State<CardForm> {
   void initState() {
     super.initState();
     cardNumberController.addListener(() => setState(() {}));
+    cardNameController.addListener(() => setState(() {}));
+    cardCvvController.addListener(() => setState(() {}));
     cvvFocus.addListener(() {
       setState(() => isCardFlipped = cvvFocus.hasFocus);
     });
@@ -61,6 +64,7 @@ class _CardFormState extends State<CardForm> {
               cardBackground: currentCardBackground,
               cardType: cardType,
               cardNumber: cardNumberController.text,
+              cardMask: cardMask,
               cardName: cardNameController.text,
               cardMonth: cardMonth,
               cardYear: cardYear,
@@ -78,51 +82,36 @@ class _CardFormState extends State<CardForm> {
               ],
             ),
             TextField(controller: cardNameController),
-            Row(
-              children: [
-                Expanded(child: Center(child: DropdownButtonFormField<String>(
-                  decoration: const InputDecoration(labelText: 'Month'),
-                  initialValue: cardMonth,
-                  items: List.generate(12, (index) {
-                    final month = (index + 1).toString().padLeft(2, '0');
-                    return DropdownMenuItem(value: month, child: Text(month));
-                  }),
-                  onChanged: (value) => setState(() => cardMonth = value),
-                ))),
-                Expanded(child: Center(child: DropdownButtonFormField<String>(
-                  decoration: const InputDecoration(labelText: 'Año'),
-                  initialValue: cardYear,
-                  items: List.generate(10, (index) {
-                    final year = (DateTime.now().year + index).toString();
-                    return DropdownMenuItem(value: year, child: Text(year));
-                  }),
-                  onChanged: (value) => setState(() => cardYear = value),
-                ))),
-                const SizedBox(width: 8),
-                Expanded(child: Center(child: TextField(
-                  controller: cardCvvController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(cardType == 'amex' ? 4 : 3),
-                  ],
-                ))),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(55),
-                    backgroundColor: const Color(0xFF2364D2),
-                    foregroundColor: Colors.white,
-                    elevation: 8,
-                    shadowColor: const Color(0xFF2364D2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
+            ExpirationDateWidget(
+              cardMonth: cardMonth,
+              cardYear: cardYear,
+              minCardYear: minCardYear,
+              cardType: cardType,
+              cardCvvController: cardCvvController,
+              cvvFocus: cvvFocus,
+              onMonthChanged: (value) => setState(() => cardMonth = value),
+              onYearChanged: (value) => setState(() => cardYear = value),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(55),
+                  backgroundColor: const Color(0xFF2364D2),
+                  foregroundColor: Colors.white,
+                  elevation: 8,
+                  shadowColor: const Color(0xFF2364D2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(5),
                   ),
-                  child: const Text('Submit', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500)),
                 ),
-              ],
+                child: const Text(
+                  'Submit',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                ),
+              ),
             ),
           ],
         ),

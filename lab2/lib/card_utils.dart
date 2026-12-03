@@ -6,3 +6,19 @@ String getCardType(String number) {
   if (RegExp(r'^9792').hasMatch(number)) return 'troy';
   return 'visa';
 }
+
+String formatCardNumber(String digits, String mask) {
+  var digitIndex = 0;
+  final formatted = StringBuffer();
+
+  for (final character in mask.split('')) {
+    if (character == '#' && digitIndex < digits.length) {
+      formatted.write(digits[digitIndex]);
+      digitIndex++;
+    } else {
+      formatted.write(character);
+    }
+  }
+
+  return formatted.toString();
+}
