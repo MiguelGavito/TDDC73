@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'card_utils.dart';
 import 'credit_card.dart';
 import 'widgets/expiration_field_widget.dart';
@@ -30,12 +32,14 @@ class _CardFormState extends State<CardForm> {
   @override
   void initState() {
     super.initState();
-    cardNumberController.addListener(() => setState(() {}));
-    cardNameController.addListener(() => setState(() {}));
-    cardCvvController.addListener(() => setState(() {}));
-    cvvFocus.addListener(() {
-      setState(() => isCardFlipped = cvvFocus.hasFocus);
-    });
+    cardNumberController.addListener(_updateCard);
+    cardNameController.addListener(_updateCard);
+    cardCvvController.addListener(_updateCard);
+    cvvFocus.addListener(_updateCard);
+  }
+
+  void _updateCard() {
+    setState(() => isCardFlipped = cvvFocus.hasFocus);
   }
 
   @override
@@ -47,13 +51,10 @@ class _CardFormState extends State<CardForm> {
     super.dispose();
   }
 
-  String get cardType {
-    return getCardType(cardNumberController.text);
-  }
+  String get cardType => getCardType(cardNumberController.text);
 
   String get cardMask => cardType == 'amex' ? amexCardMask : otherCardMask;
 
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,19 +73,13 @@ class _CardFormState extends State<CardForm> {
                 Container(
                   width: double.infinity,
                   margin: EdgeInsets.only(top: cardHeight / 2),
-                  padding: EdgeInsets.fromLTRB(
-                    35,
-                    cardHeight / 2 + 25,
-                    35,
-                    35,
-                  ),
+                  padding: EdgeInsets.fromLTRB(35, cardHeight / 2 + 25, 35, 35),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF5A7494)
-                            .withValues(alpha: 0.4),
+                        color: const Color(0xFF5A7494).withValues(alpha: 0.4),
                         offset: const Offset(0, 30),
                         blurRadius: 60,
                       ),
@@ -130,12 +125,10 @@ class _CardFormState extends State<CardForm> {
                         cardType: cardType,
                         cardCvvController: cardCvvController,
                         cvvFocus: cvvFocus,
-                        onMonthChanged: (value) {
-                          setState(() => cardMonth = value);
-                        },
-                        onYearChanged: (value) {
-                          setState(() => cardYear = value);
-                        },
+                        onMonthChanged: (value) =>
+                            setState(() => cardMonth = value),
+                        onYearChanged: (value) =>
+                            setState(() => cardYear = value),
                       ),
 
                       const SizedBox(height: 24),
@@ -192,6 +185,4 @@ class _CardFormState extends State<CardForm> {
       ),
     );
   }
-
-
 }

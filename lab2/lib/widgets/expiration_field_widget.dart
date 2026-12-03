@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -28,6 +27,17 @@ class ExpirationDateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const headingStyle = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.5,
+    );
+    const fieldDecoration = InputDecoration(
+      border: OutlineInputBorder(),
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,26 +46,10 @@ class ExpirationDateWidget extends StatelessWidget {
           children: [
             Expanded(
               flex: 2,
-              child: const Text(
-                'EXPIRATION DATE',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                ),
-              ),
+              child: const Text('EXPIRATION DATE', style: headingStyle),
             ),
             const SizedBox(width: 16),
-            const Expanded(
-              child: Text(
-                'CVV',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
+            const Expanded(child: Text('CVV', style: headingStyle)),
           ],
         ),
 
@@ -69,14 +63,7 @@ class ExpirationDateWidget extends StatelessWidget {
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: cardMonth,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                ),
+                decoration: fieldDecoration,
                 hint: const Text('MM'),
                 items: List.generate(12, (index) {
                   final month = (index + 1).toString().padLeft(2, '0');
@@ -96,14 +83,7 @@ class ExpirationDateWidget extends StatelessWidget {
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: cardYear,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                ),
+                decoration: fieldDecoration,
                 hint: const Text('YY'),
                 items: List.generate(10, (index) {
                   final year = (minCardYear + index).toString();
@@ -126,44 +106,13 @@ class ExpirationDateWidget extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(
-                    cardType == 'amex' ? 4 : 3,
-                  ),
+                  LengthLimitingTextInputFormatter(cardType == 'amex' ? 4 : 3),
                 ],
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                ),
+                decoration: fieldDecoration,
               ),
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-class _ExpirationField extends StatelessWidget {
-  final String label;
-  final Widget child;
-
-  const _ExpirationField({
-    required this.label,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label),
-        const SizedBox(height: 6),
-        child,
       ],
     );
   }

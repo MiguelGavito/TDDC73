@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'card_utils.dart';
 
 class CreditCard extends StatelessWidget {
@@ -80,7 +81,7 @@ class CreditCard extends StatelessWidget {
 
         // 2. Número: los dígitos escritos ocupan los # de la máscara.
         Text(
-          _formatCardNumber(),
+          formatCardNumber(cardNumber, cardMask),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -111,17 +112,16 @@ class CreditCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Expires', style: labelStyle),
-                Text('${cardMonth ?? 'MM'}/${cardYear ?? 'YY'}', style: valueStyle),
+                Text(
+                  '${cardMonth ?? 'MM'}/${cardYear ?? 'YY'}',
+                  style: valueStyle,
+                ),
               ],
             ),
           ],
         ),
       ],
     );
-  }
-
-  String _formatCardNumber() {
-    return formatCardNumber(cardNumber, cardMask);
   }
 
   Widget _buildBackSide() {
@@ -138,7 +138,10 @@ class CreditCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text('CVV', style: TextStyle(color: Colors.white, fontSize: 14)),
+              const Text(
+                'CVV',
+                style: TextStyle(color: Colors.white, fontSize: 14),
+              ),
               const SizedBox(height: 5),
               Container(
                 height: 40,
@@ -151,7 +154,10 @@ class CreditCard extends StatelessWidget {
                 ),
                 child: Text(
                   cardCvv,
-                  style: const TextStyle(color: Color(0xFF1A3B5D), fontSize: 18),
+                  style: const TextStyle(
+                    color: Color(0xFF1A3B5D),
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ],

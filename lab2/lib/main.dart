@@ -5,7 +5,7 @@ import 'card_form.dart';
 void main() {
   runApp(
     const MaterialApp(
-      home: CardForm(),
-    ),
+      home: CardForm()
+    )
   );
 }
