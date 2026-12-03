@@ -1,38 +1,29 @@
 
 import 'package:flutter/material.dart';
-import 'services/github_service.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+import 'screens/home_screen.dart';
 
-  final github = GitHubService();
+void main() {
+  runApp(const GitHubTrendingApp());
+}
 
-  try {
-    final repositories = await github.getTrending(
-      language: 'python',
-      period: 'week',
-    );
+class GitHubTrendingApp extends StatelessWidget {
+  const GitHubTrendingApp({super.key});
 
-    debugPrint('GitHub Trending - Python');
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'GitHub Trending',
+      debugShowCheckedModeBanner: false,
 
-    for (final repo in repositories) {
-      debugPrint('-------------------------');
-      debugPrint('Name: ${repo.fullName}');
-      debugPrint('Stars: ${repo.stars}');
-      debugPrint('Description: ${repo.description}');
-    }
-
-  } catch (error) {
-    debugPrint('Error: $error');
-  }
-
-  runApp(
-    const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('GitHub API test completed'),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
         ),
       ),
-    ),
-  );
+
+      home: const HomeScreen(),
+    );
+  }
 }
