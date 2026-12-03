@@ -77,7 +77,7 @@ class ExpirationDateWidget extends StatelessWidget {
                     vertical: 12,
                   ),
                 ),
-                hint: const Text('Month'),
+                hint: const Text('MM'),
                 items: List.generate(12, (index) {
                   final month = (index + 1).toString().padLeft(2, '0');
                   return DropdownMenuItem<String>(
@@ -104,7 +104,7 @@ class ExpirationDateWidget extends StatelessWidget {
                     vertical: 12,
                   ),
                 ),
-                hint: const Text('Year'),
+                hint: const Text('YY'),
                 items: List.generate(10, (index) {
                   final year = (minCardYear + index).toString();
                   return DropdownMenuItem<String>(

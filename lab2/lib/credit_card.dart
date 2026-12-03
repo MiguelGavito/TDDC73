@@ -83,7 +83,7 @@ class CreditCard extends StatelessWidget {
           _formatCardNumber(),
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 22,
+            fontSize: 18,
             fontFamily: 'monospace',
             letterSpacing: 2,
           ),
@@ -150,7 +150,7 @@ class CreditCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  '*' * cardCvv.length,
+                  cardCvv,
                   style: const TextStyle(color: Color(0xFF1A3B5D), fontSize: 18),
                 ),
               ),
@@ -163,7 +163,7 @@ class CreditCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Opacity(
             opacity: 0.7,
-            child: Image.asset('assets/images/$cardType.png', height: 35),
+            child: Image.asset('assets/$cardType.png', height: 35),
           ),
         ),
       ],
