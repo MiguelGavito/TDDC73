@@ -66,88 +66,159 @@ class _CardFormState extends State<CardForm> {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Image.asset('assets/$cardType.png', height: 45),
-            TextField(
-              controller: cardNumberController,
-              autofocus: true, // equivale al .focus() de mounted()
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(cardType == 'amex' ? 15 : 16),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Card Number',
-                // hintText: '#### #### #### ####',
-                border: OutlineInputBorder(),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.grey.shade300),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: cardNameController,
-              decoration: const InputDecoration(
-                labelText: 'Card Holder Name',
-                border: OutlineInputBorder(),
+            ],
+          ),
+          child: Column(
+            children: [
+              Image.asset('assets/$cardType.png', height: 45),
+              TextField(
+                controller: cardNumberController,
+                autofocus: true, // equivale al .focus() de mounted()
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(cardType == 'amex' ? 15 : 16),
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'Card Number',
+                  // hintText: '#### #### #### ####',
+                  border: OutlineInputBorder(),
                 ),
-            ),
-            Row(
-              children: [
-                Expanded(child : Center(child : DropdownButtonFormField<String>(
-                    decoration: const InputDecoration(
-                      labelText: 'Month',
-                      // border: OutlineInputBorder(),
-                    ),
-                    initialValue: cardMonth,
-                    items: List.generate(12, (index) {
-                      final month = (index + 1).toString().padLeft(2, '0');
-
-                      return DropdownMenuItem(
-                        value: month,
-                        child: Text(month),
-                      );
-                    }),
-                    onChanged: (value) {
-                      setState(() {
-                        cardMonth = value;
-                      });
-                    },
-                ))),
-                Expanded(child : Center(child : DropdownButtonFormField<String>(
-                  decoration: const InputDecoration(
-                    labelText: 'Year',
-                    // border: OutlineInputBorder(),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: cardNameController,
+                decoration: const InputDecoration(
+                  labelText: 'Card Holder Name',
+                  border: OutlineInputBorder(),
                   ),
-                  initialValue: cardYear,
-                  items: List.generate(10, (index) {
-                    final year = (DateTime.now().year + index).toString();
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // MONTH
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('MONTH'),
+                        const SizedBox(height: 6),
+                        DropdownButtonFormField<String>(
+                          value: cardMonth,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                          ),
+                          hint: const Text('MM'),
+                          items: List.generate(12, (index) {
+                            final month = (index + 1).toString().padLeft(2, '0');
+                            return DropdownMenuItem(
+                              value: month,
+                              child: Text(month),
+                            );
+                          }),
+                          onChanged: (value) {
+                            setState(() {
+                              cardMonth = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
 
-                    return DropdownMenuItem(
-                      value: year,
-                      child: Text(year),
-                    );
-                  }),
-                  onChanged: (value) {
-                    setState(() {
-                      cardYear = value;
-                    });
-                  },
-                ))),
-                const SizedBox(width: 8),
-                Expanded(child : Center(child : TextField(
-                  controller: cardCvvController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(cardType == 'amex' ? 4 : 3),
-                  ],
-                  // decoration: const InputDecoration(labelText: 'CVV')
-                ))),
-                const SizedBox(width: 8),
-                ElevatedButton(
+                  const SizedBox(width: 10),
+
+                  // YEAR
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('YEAR'),
+                        const SizedBox(height: 6),
+                        DropdownButtonFormField<String>(
+                          value: cardYear,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                          ),
+                          hint: const Text('YY'),
+                          items: List.generate(10, (index) {
+                            final year = (minCardYear + index).toString();
+                            return DropdownMenuItem(
+                              value: year,
+                              child: Text(year),
+                            );
+                          }),
+                          onChanged: (value) {
+                            setState(() {
+                              cardYear = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  // CVV
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('CVV'),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: cardCvvController,
+                          focusNode: cvvFocus,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(
+                              cardType == 'amex' ? 4 : 3,
+                            ),
+                          ],
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            hintText: 'CVV',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(55),
                     backgroundColor: const Color(0xFF2364D2),
                     foregroundColor: Colors.white,
                     elevation: 8,
@@ -158,12 +229,15 @@ class _CardFormState extends State<CardForm> {
                   ),
                   child: const Text(
                     'Submit',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ],
-            )
-          ],
+              ),  
+            ],
+          ),
         ),
       ),
     );
