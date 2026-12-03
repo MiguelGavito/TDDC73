@@ -135,6 +135,24 @@ class _CardFormState extends State<CardForm> {
                   ],
                   // decoration: const InputDecoration(labelText: 'CVV')
                 ))),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(55),
+                    backgroundColor: const Color(0xFF2364D2),
+                    foregroundColor: Colors.white,
+                    elevation: 8,
+                    shadowColor: const Color(0xFF2364D2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                  child: const Text(
+                    'Submit',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                  ),
+                ),
               ],
             )
           ],
