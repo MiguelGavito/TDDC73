@@ -77,11 +77,19 @@ class _CardFormState extends State<CardForm> {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(cardType == 'amex' ? 15 : 16),
               ],
-              //decoration: const InputDecoration(labelText: 'Card Number'),
+              decoration: const InputDecoration(
+                labelText: 'Card Number',
+                // hintText: '#### #### #### ####',
+                border: OutlineInputBorder(),
+              ),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: cardNameController,
-              //decoration: const InputDecoration(labelText: 'Card Holder Name'),
+              decoration: const InputDecoration(
+                labelText: 'Card Holder Name',
+                border: OutlineInputBorder(),
+                ),
             ),
             Row(
               children: [
@@ -107,7 +115,7 @@ class _CardFormState extends State<CardForm> {
                 ))),
                 Expanded(child : Center(child : DropdownButtonFormField<String>(
                   decoration: const InputDecoration(
-                    labelText: 'Año',
+                    labelText: 'Year',
                     // border: OutlineInputBorder(),
                   ),
                   initialValue: cardYear,
