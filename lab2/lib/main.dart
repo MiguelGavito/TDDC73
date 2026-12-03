@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'widgets/expiration_field_widget.dart';
 class CardForm extends StatefulWidget {
   const CardForm({super.key});
 
@@ -74,7 +75,7 @@ class _CardFormState extends State<CardForm> {
             border: Border.all(color: Colors.grey.shade300),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 5),
               ),
@@ -105,111 +106,25 @@ class _CardFormState extends State<CardForm> {
                   border: OutlineInputBorder(),
                   ),
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // MONTH
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('MONTH'),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          value: cardMonth,
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 12,
-                            ),
-                          ),
-                          hint: const Text('MM'),
-                          items: List.generate(12, (index) {
-                            final month = (index + 1).toString().padLeft(2, '0');
-                            return DropdownMenuItem(
-                              value: month,
-                              child: Text(month),
-                            );
-                          }),
-                          onChanged: (value) {
-                            setState(() {
-                              cardMonth = value;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
+              const SizedBox(height: 16),
 
-                  const SizedBox(width: 10),
-
-                  // YEAR
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('YEAR'),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          value: cardYear,
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 12,
-                            ),
-                          ),
-                          hint: const Text('YY'),
-                          items: List.generate(10, (index) {
-                            final year = (minCardYear + index).toString();
-                            return DropdownMenuItem(
-                              value: year,
-                              child: Text(year),
-                            );
-                          }),
-                          onChanged: (value) {
-                            setState(() {
-                              cardYear = value;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  // CVV
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('CVV'),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: cardCvvController,
-                          focusNode: cvvFocus,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(
-                              cardType == 'amex' ? 4 : 3,
-                            ),
-                          ],
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            hintText: 'CVV',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              ExpirationDateWidget(
+                cardMonth: cardMonth,
+                cardYear: cardYear,
+                minCardYear: minCardYear,
+                cardType: cardType,
+                cardCvvController: cardCvvController,
+                cvvFocus: cvvFocus,
+                onMonthChanged: (value) {
+                  setState(() {
+                    cardMonth = value;
+                  });
+                },
+                onYearChanged: (value) {
+                  setState(() {
+                    cardYear = value;
+                  });
+                },
               ),
 
               const SizedBox(height: 24),
