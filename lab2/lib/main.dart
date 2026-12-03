@@ -106,8 +106,6 @@ class _CardFormState extends State<CardForm> {
                   border: OutlineInputBorder(),
                   ),
               ),
-              const SizedBox(height: 16),
-
               ExpirationDateWidget(
                 cardMonth: cardMonth,
                 cardYear: cardYear,
