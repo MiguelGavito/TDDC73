@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/repository.dart';
+import '../screens/repository_details_screen.dart';
 
 class RepositoryCard extends StatelessWidget {
   final Repository repository;
@@ -12,14 +12,6 @@ class RepositoryCard extends StatelessWidget {
     required this.repository,
   });
 
-  Future<void> _openRepository() async {
-    final uri = Uri.parse(repository.url);
-
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -28,7 +20,14 @@ class RepositoryCard extends StatelessWidget {
         vertical: 6,
       ),
       child: InkWell(
-        onTap: _openRepository,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => RepositoryDetailsScreen(repository: repository),
+            ),
+          );
+        },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),

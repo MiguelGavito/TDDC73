@@ -22,7 +22,6 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Repository> _repositories = [];
 
   bool _isLoading = false;
-  String? _error;
 
   @override
   void initState() {
@@ -35,34 +34,26 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadRepositories() async {
     setState(() {
       _isLoading = true;
-      _error = null;
     });
 
-    try {
-      final repositories = await _githubService.getTrending(
-        language: _selectedLanguage,
-        period: _selectedPeriod,
-      );
+    final repositories = await _githubService.getTrending(
+      language: _selectedLanguage,
+      period: _selectedPeriod,
+    );
 
-      // Sort repositories by total stars.
-      repositories.sort(
-        (a, b) => b.stars.compareTo(a.stars),
-      );
+    // Sort repositories by total stars.
+    repositories.sort(
+      (a, b) => b.stars.compareTo(a.stars),
+    );
 
-      if (!mounted) return;
+    // Mira si el widget sigue montado antes de actualizar el estado para evitar errores 
+    // si el usuario navega fuera de la pantalla mientras se cargan los datos.
+    if (!mounted) return;
 
-      setState(() {
-        _repositories = repositories;
-        _isLoading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error.toString();
-        _isLoading = false;
-      });
-    }
+    setState(() {
+      _repositories = repositories;
+      _isLoading = false;
+    });
   }
 
   void _changeLanguage(String language) {
@@ -114,39 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(),
-      );
-    }
-
-    if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 40,
-                color: Colors.red,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Could not load repositories',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadRepositories,
-                child: const Text('Try again'),
-              ),
-            ],
-          ),
-        ),
       );
     }
 
