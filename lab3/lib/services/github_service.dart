@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -7,14 +6,11 @@ import '../models/repository.dart';
 class GitHubService {
   static const String baseUrl = 'api.github.com';
 
-  static const int maxPerPage = 100;
-
   static const Map<String, String> _headers = {
     'Accept': 'application/vnd.github+json',
     'User-Agent': 'github-trending-flutter-lab',
   };
 
-  /*
   Future<Map<String, String>> getRepositoryDetails(String fullName) async {
     final repositoryUri = Uri.https(baseUrl, '/repos/$fullName');
     final commitsUri = Uri.https(
@@ -48,60 +44,30 @@ class GitHubService {
 
     return {
       'license': license?['spdx_id'] as String? ?? license?['name'] as String? ?? 'None',
-      'commits': _itemCount(commitsResponse, commits.length),
-      'branches': _itemCount(branchesResponse, branches.length),
+      'commits': _countFromLastPage(commitsResponse, commits.length),
+      'branches': _countFromLastPage(branchesResponse, branches.length),
     };
   }
 
-  String _itemCount(http.Response response, int fallback) {
-    final linkHeader = response.headers['link'] ?? '';
-    final lastPage = RegExp(r'[?&]page=(\d+)[^>]*>; rel="last"')
-        .firstMatch(linkHeader);
-    return lastPage?.group(1) ?? fallback.toString();
-  }
-  */
+  // With per_page=1 every page has one item, so the number of the
+  // last page is the total number of items.
+  // Example "link" header sent by GitHub:
+  // <...?per_page=1&page=2>; rel="next", <...?per_page=1&page=251>; rel="last"
+  String _countFromLastPage(http.Response response, int itemsInPage) {
+    final link = response.headers['link'];
 
-  Future<Map<String, String>> getRepositoryDetails(String fullName) async {
-    final repositoryUri = Uri.https(baseUrl, '/repos/$fullName');
-    final commitsUri = Uri.https(
-      baseUrl,
-      '/repos/$fullName/commits',
-      {'per_page': '$maxPerPage'},
-    );
-    final branchesUri = Uri.https(
-      baseUrl,
-      '/repos/$fullName/branches',
-      {'per_page': '$maxPerPage'},
-    );
- 
-    final responses = await Future.wait([
-      http.get(repositoryUri, headers: _headers),
-      http.get(commitsUri, headers: _headers),
-      http.get(branchesUri, headers: _headers),
-    ]);
-    final repositoryResponse = responses[0];
-    final commitsResponse = responses[1];
-    final branchesResponse = responses[2];
- 
-    if (responses.any((response) => response.statusCode != 200)) {
-      throw Exception('Could not load repository details from GitHub.');
+    // No "link" header: everything fits in one page
+    if (link == null) return '$itemsInPage';
+
+    for (final part in link.split(',')) {
+      if (part.contains('rel="last"')) {
+        // Take the URL between < and > and read its "page" parameter
+        final url = part.substring(part.indexOf('<') + 1, part.indexOf('>'));
+        return Uri.parse(url).queryParameters['page'] ?? '$itemsInPage';
+      }
     }
- 
-    final repository = jsonDecode(repositoryResponse.body) as Map<String, dynamic>;
-    final license = repository['license'] as Map<String, dynamic>?;
-    final commits = jsonDecode(commitsResponse.body) as List<dynamic>;
-    final branches = jsonDecode(branchesResponse.body) as List<dynamic>;
- 
-    return {
-      'license': license?['spdx_id'] as String? ?? license?['name'] as String? ?? 'None',
-      'commits': _countText(commits.length),
-      'branches': _countText(branches.length),
-    };
-  }
- 
-  // If the page is full there may be more items, so show "100+"
-  String _countText(int count) {
-    return count == maxPerPage ? '$maxPerPage+' : '$count';
+
+    return '$itemsInPage';
   }
 
   Future<List<Repository>> getTrending({
