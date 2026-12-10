@@ -18,6 +18,22 @@ know whether this package might be useful for them.
 
 TODO: List what your package can do. Maybe include images, gifs, or videos.
 
+## Project structure
+
+```text
+lib/
+  registration_sdk.dart        Package entry point
+  src/
+    password/                   Password strength algorithm and meter
+    registration/                Registration field configuration and form
+    validation/                  Reusable form validators
+example/lib/                     Example Flutter app
+test/                            Package tests
+```
+
+The `src/` folder contains the package implementation. The example app shows
+how the package can be used, and `test/` contains its automated tests.
+
 ## Getting started
 
 TODO: List prerequisites and provide or point to information on how to
