@@ -5,3 +5,5 @@ Un typedef Validator, que es la "regla de la clavija": una función que recibe u
 Algunos validadores listos para usar: campo obligatorio, email, longitud mínima.
 No necesitas una clase Validator propiamente dicha. Con el typedef basta, y es más sencillo.
 */
+
+typedef Validator = String? Function(String? value);
