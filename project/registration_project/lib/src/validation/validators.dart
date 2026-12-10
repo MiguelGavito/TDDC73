@@ -1,9 +1,44 @@
-/*
-validators.dart (la pieza compartida)
+/// Defines reusable form validation functions.
+library;
 
-Un typedef Validator, que es la "regla de la clavija": una función que recibe un texto y devuelve un mensaje de error, o null si está bien.
-Algunos validadores listos para usar: campo obligatorio, email, longitud mínima.
-No necesitas una clase Validator propiamente dicha. Con el typedef basta, y es más sencillo.
-*/
-
+/// A function that validates a value and returns an error message or `null`.
 typedef Validator = String? Function(String? value);
+
+final RegExp _emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
+
+/// Checks [value] is present, returning an error if it is empty.
+String? requiredValidator(String? value) {
+  if (value == null || value.isEmpty) {
+    return 'This field is required.';
+  }
+
+  return null;
+}
+
+/// Checks a non-empty [value] for a valid email format.
+String? emailValidator(String? value) {
+  if (value == null || value.isEmpty) {
+    return null;
+  }
+
+  if (!_emailRegex.hasMatch(value)) {
+    return 'Please enter a valid email address.';
+  }
+
+  return null;
+}
+
+/// Creates a validator that checks [value] has at least [minLength] characters.
+Validator minLengthValidator(int minLength) {
+  return (String? value) {
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+
+    if (value.length < minLength) {
+      return 'Please enter at least $minLength characters.';
+    }
+
+    return null;
+  };
+}
