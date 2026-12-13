@@ -1,7 +1,8 @@
 /// Displays password strength as a labeled progress bar.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'strength_algorithm.dart';
 
 /// A widget that displays a password's strength.
@@ -47,10 +48,7 @@ class PasswordStrengthMeter extends StatelessWidget {
           backgroundColor: Colors.grey[300],
         ),
         const SizedBox(height: 8),
-        Text(
-          strengthText,
-          style: TextStyle(color: strengthColor),
-        ),
+        Text(strengthText, style: TextStyle(color: strengthColor)),
       ],
     );
   }
