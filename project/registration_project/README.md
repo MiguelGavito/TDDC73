@@ -70,12 +70,14 @@ final fields = [
   ),
 ];
 
-AccountRegistrationForm(
-  fields: fields,
-  onSubmit: (values) {
-    // Handle the validated field values.
-  },
-);
+Widget buildRegistrationForm() {
+  return AccountRegistrationForm(
+    fields: fields,
+    onSubmit: (values) {
+      // Handle the validated field values.
+    },
+  );
+}
 ```
 
 ## Additional information
