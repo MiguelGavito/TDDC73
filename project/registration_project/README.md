@@ -11,29 +11,76 @@ and the Flutter guide for
 [developing packages and plugins](https://flutter.dev/to/develop-packages).
 -->
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+# Registration SDK
+
+A small Flutter SDK demonstrating two interaction patterns: account
+registration and password strength feedback.
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- Build registration forms from configurable fields.
+- Apply required and custom field validators.
+- Show password strength while the user types.
+- Replace the default password-strength algorithm per password field.
+
+## Project structure
+
+```text
+lib/
+  registration_sdk.dart        Package entry point
+  src/
+    password/                   Password strength algorithm and meter
+    registration/                Registration field configuration and form
+    validation/                  Reusable form validators
+example/lib/                     Example Flutter app
+test/                            Package tests
+```
+
+The `src/` folder contains the package implementation. The example app shows
+how the package can be used, and `test/` contains its automated tests.
 
 ## Getting started
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+This package requires Flutter. Add `registration_sdk` as a dependency, then
+import its public API:
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+import 'package:registration_sdk/registration_sdk.dart';
+
+final fields = [
+  const RegistrationField(
+    name: 'name',
+    label: 'Full name',
+    isRequired: true,
+  ),
+  RegistrationField(
+    name: 'email',
+    label: 'Email',
+    isRequired: true,
+    validators: [emailValidator],
+  ),
+  RegistrationField(
+    name: 'password',
+    label: 'Password',
+    isRequired: true,
+    isPassword: true,
+    validators: [minLengthValidator(8)],
+  ),
+];
+
+Widget buildRegistrationForm() {
+  return AccountRegistrationForm(
+    fields: fields,
+    onSubmit: (values) {
+      // Handle the validated field values.
+    },
+  );
+}
 ```
 
 ## Additional information
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+Run the example app from `example/` to see the form in use. Run
+`flutter test` from the package root to execute the SDK widget tests.
