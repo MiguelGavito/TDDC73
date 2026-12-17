@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Repository> _repositories = [];
 
   bool _isLoading = false;
+  String? _error;
 
   @override
   void initState() {
@@ -34,26 +35,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadRepositories() async {
     setState(() {
       _isLoading = true;
+      _error = null;
     });
 
-    final repositories = await _githubService.getTrending(
-      language: _selectedLanguage,
-      period: _selectedPeriod,
-    );
+    try {
+      final repositories = await _githubService.getTrending(
+        language: _selectedLanguage,
+        period: _selectedPeriod,
+      );
 
-    // Sort repositories by total stars.
-    repositories.sort(
-      (a, b) => b.stars.compareTo(a.stars),
-    );
+      repositories.sort(
+        (a, b) => b.stars.compareTo(a.stars),
+      );
 
-    // Mira si el widget sigue montado antes de actualizar el estado para evitar errores 
-    // si el usuario navega fuera de la pantalla mientras se cargan los datos.
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _repositories = repositories;
-      _isLoading = false;
-    });
+      setState(() {
+        _repositories = repositories;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _repositories = [];
+        _isLoading = false;
+        _error = 'Could not load repositories.';
+      });
+    }
   }
 
   void _changeLanguage(String language) {
@@ -105,6 +114,28 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(),
+      );
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _loadRepositories,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
       );
     }
 

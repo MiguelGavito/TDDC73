@@ -6,17 +6,27 @@
 
   outputs = { self, nixpkgs }:
     let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      systems = [
+        "aarch64-darwin"
+        "x86_64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
     in {
-      devShells.${system}.default = pkgs.mkShell {
-        packages = with pkgs; [
-          flutter
-          dart
-          jdk17
-          git
-          curl
-        ];
-      };
+      devShells = nixpkgs.lib.genAttrs systems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              flutter
+              dart
+              jdk17
+              git
+              curl
+            ];
+          };
+        }
+      );
     };
 }

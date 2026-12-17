@@ -19,6 +19,7 @@ class _RepositoryDetailsScreenState extends State<RepositoryDetailsScreen> {
   Map<String, String>? _details;
 
   bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
@@ -27,14 +28,26 @@ class _RepositoryDetailsScreenState extends State<RepositoryDetailsScreen> {
   }
 
   Future<void> _loadDetails() async {
-    final details = await _githubService.getRepositoryDetails(widget.repository.fullName,);
+    try {
+      final details = await _githubService.getRepositoryDetails(
+        widget.repository.fullName,
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _details = details;
-      _isLoading = false;
-    });
+      setState(() {
+        _details = details;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _details = null;
+        _isLoading = false;
+        _error = 'Could not load repository details.';
+      });
+    }
   }
 
   @override
@@ -46,28 +59,46 @@ class _RepositoryDetailsScreenState extends State<RepositoryDetailsScreen> {
           child: Column(
             children: [
               Expanded(
-                child: _isLoading ? const Center(child: CircularProgressIndicator()) : SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 24),
-                      Text(
-                        widget.repository.name,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 36),
-                      ),
-                      const SizedBox(height: 32),
-                      Text(
-                        widget.repository.description,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                      const SizedBox(height: 48),
-                      _detailRow('License', _details!['license']!),
-                      _detailRow('Commits', _details!['commits']!),
-                      _detailRow('Branches', _details!['branches']!),
-                    ],
-                  ),
-                ),
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                        ? Center(
+                            child: Text(
+                              _error!,
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 24),
+                                Text(
+                                  widget.repository.name,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(fontSize: 36),
+                                ),
+                                const SizedBox(height: 32),
+                                Text(
+                                  widget.repository.description,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                                const SizedBox(height: 48),
+                                _detailRow(
+                                  'License',
+                                  _details!['license']!,
+                                ),
+                                _detailRow(
+                                  'Commits',
+                                  _details!['commits']!,
+                                ),
+                                _detailRow(
+                                  'Branches',
+                                  _details!['branches']!,
+                                ),
+                              ],
+                            ),
+                          ),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),

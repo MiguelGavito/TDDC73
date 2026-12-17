@@ -21,6 +21,8 @@ class Repository {
   });
 
   factory Repository.fromJson(Map<String, dynamic> json) {
+    final owner = json['owner'];
+
     return Repository(
       name: json['name'] ?? '',
       fullName: json['full_name'] ?? '',
@@ -29,7 +31,9 @@ class Repository {
       forks: json['forks_count'] ?? 0,
       language: json['language'] ?? 'Unknown',
       url: json['html_url'] ?? '',
-      ownerAvatar: json['owner']['avatar_url'] ?? '',
+      ownerAvatar: owner is Map<String, dynamic>
+          ? owner['avatar_url'] as String? ?? ''
+          : '',
     );
   }
 }
